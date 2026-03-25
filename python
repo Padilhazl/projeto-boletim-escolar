@@ -1,0 +1,71 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+
+def carregar_dados():
+    # Etapa: Criar/Ler o arquivo CSV
+    try:
+        df = pd.read_csv('boletim.csv')
+        return df
+    except FileNotFoundError:
+        print("Erro: Arquivo 'boletim.csv' não encontrado!")
+        return None
+
+def processar_boletim(df):
+    # Etapa: Calcular média e situação
+    df['Media'] = (df['Nota1'] + df['Nota2']) / 2
+    
+    def definir_situacao(media):
+        if media >= 7: return 'Aprovado'
+        elif media >= 5: return 'Recuperação'
+        else: return 'Reprovado'
+    
+    df['Situacao'] = df['Media'].apply(definir_situacao)
+    return df
+
+def gerar_graficos(df):
+    # Etapa: Gráfico de Barras
+    plt.figure(figsize=(10, 5))
+    plt.bar(df['Disciplina'], df['Media'], color='skyblue')
+    plt.axhline(y=7, color='r', linestyle='--', label='Média de Aprovação')
+    plt.title('Médias por Disciplina')
+    plt.xlabel('Disciplinas')
+    plt.ylabel('Notas')
+    plt.legend()
+    plt.show()
+
+    # Etapa: Gráfico de Pizza (Distribuição de Situações)
+    contagem = df['Situacao'].value_counts()
+    plt.figure(figsize=(6, 6))
+    plt.pie(contagem, labels=contagem.index, autopct='%1.1f%%', colors=['green', 'yellow', 'red'])
+    plt.title('Distribuição de Situação Escolar')
+    plt.show()
+
+def menu():
+    df = carregar_dados()
+    if df is None: return
+
+    df = processar_boletim(df)
+
+    while True:
+        print("\n--- SISTEMA DE BOLETIM ESCOLAR ---")
+        print("1. Ver Boletim Completo")
+        print("2. Ver Estatísticas Gerais")
+        print("3. Gerar Gráficos")
+        print("4. Sair")
+        
+        opcao = input("Escolha uma opção: ")
+
+        if opcao == '1':
+            print("\n", df[['Disciplina', 'Media', 'Situacao']])
+        elif opcao == '2':
+            print(f"\nMédia Geral: {df['Media'].mean():.2f}")
+            print(f"Maior Nota: {df['Media'].max()} ({df.loc[df['Media'].idxmax(), 'Disciplina']})")
+        elif opcao == '3':
+            gerar_graficos(df)
+        elif opcao == '4':
+            break
+        else:
+            print("Opção inválida!")
+
+if __name__ == "__main__":
+    menu()
